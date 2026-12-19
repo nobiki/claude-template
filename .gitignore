@@ -25,3 +25,9 @@
 # 秘密情報
 .env
 .env.*
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

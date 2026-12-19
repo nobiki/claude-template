@@ -14,7 +14,7 @@
 
 ## タスク
 
-- [ ] 1. Python 環境を整える（受け入れ条件 5 の下準備）
+- [x] 1. Python 環境を整える（受け入れ条件 5 の下準備）
   - `pyproject.toml`: プロジェクト情報、開発用の依存（pytest、ruff）、pytest の `pythonpath = ["src"]`、ruff の最小設定
   - `uv sync` で `uv.lock` を生成する
   - `.gitignore` に `.venv/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/` を追記する

@@ -1,0 +1,26 @@
+[project]
+name = "hello"
+version = "0.1.0"
+description = "claude-template の動作確認用"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+# src/ 直下のモジュールを import できるようにする（パッケージ化はしない）
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+src = ["src"]
+# ruff は Markdown も整形の対象にするため、docs/ や README を書き換えないよう除外する
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+# E: pycodestyle / F: pyflakes / I: import の並び順
+select = ["E", "F", "I"]
