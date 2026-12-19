@@ -35,17 +35,7 @@ make setup   # MISSING が出なければOK
 
 - Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
 
-## 新しいプロジェクトの始め方
-
-1. このテンプレートをコピーして `git init`
-2. `docs/steering/` の4ファイルを埋める
-3. `Makefile` の fmt / lint / test を使う言語のものに差し替え
-4. `make check` が通る状態にする
-5. `claude` を起動して `/new-spec xxx ＜機能の説明＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
-6. requirements → design → tasks をそれぞれ承認しながら進める
-7. `/next-task YYYYMMDD-xxx` を繰り返す。差分をレビューしてコミット
-
-## Boundary の中身
+## Boundary
 
 - **最重要**: 本番の AWS プロファイルや SSH 鍵をこの WSL 環境に置かない
 - `.claude/settings.json`
@@ -58,3 +48,21 @@ make setup   # MISSING が出なければOK
 - GitHub 側で main ブランチを保護する（PR 必須、CI 必須、force push 禁止）
 
 ルールは狭く始めて、毎回承認しているものから `ask` → `allow` に移していく。
+
+## 新しいプロジェクトの始め方
+
+### 最初に1度だけやること
+
+1. このテンプレートをコピーして `git init`
+2. `docs/steering/` の4ファイルを埋める（ここは人間が書く）
+3. `Makefile` の fmt / lint / test を使う言語のものに差し替える
+4. `make check` が通る状態にする
+
+### 新しい機能・タスクが出るたびにやること
+
+1. `claude` を起動して `/new-spec xxx ＜機能の説明＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
+2. requirements → design → tasks の順に、各ファイルを確認して承認する
+3. `/next-task YYYYMMDD-xxx` を実行し、差分をレビューしてコミットする
+4. tasks.md の未完了タスクがなくなるまで、3 を繰り返す
+
+不具合の修正は、`docs/specs/_template-bugfix/` を使い、`bugfix.md` に再現手順・原因・修正方針を書いてから着手する。
