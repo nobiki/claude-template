@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gitleaks を ~/.local/bin にインストールする（sudo 不要）
-# 使い方: scripts/install-gitleaks.sh [バージョン]   例: scripts/install-gitleaks.sh 8.28.0
+# 使い方: scripts/setup/install-gitleaks.sh [バージョン]   例: scripts/setup/install-gitleaks.sh 8.28.0
 # 省略時は最新リリース。公式の checksums で SHA256 を検証してから置く
 set -euo pipefail
 

@@ -31,7 +31,7 @@ setup: ## 必要なツールの確認
 	if [ $$missing -eq 1 ]; then \
 	  echo ""; echo "不足があります。次を実行してください:"; \
 	  if [ -n "$$apt_pkgs" ]; then echo "sudo apt update && sudo apt install -y$$apt_pkgs"; fi; \
-	  if [ $$need_gitleaks -eq 1 ]; then echo "scripts/install-gitleaks.sh"; fi; \
+	  if [ $$need_gitleaks -eq 1 ]; then echo "scripts/setup/install-gitleaks.sh"; fi; \
 	  if [ $$need_claude -eq 1 ]; then echo "curl -fsSL https://claude.ai/install.sh | bash"; fi; \
 	fi
 
