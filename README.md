@@ -60,6 +60,9 @@ make setup # MISSING が出なければOK
 2. requirements → design → tasks の順に、各ファイルを確認して承認する
 3. `/next-task YYYYMMDD-xxx` を実行し、差分をレビューしてコミットする
 4. tasks.md の未完了タスクがなくなるまで、3 を繰り返す
-5. `git push` して PR を作る（人間が行う）。CI が通ったら `main` にマージし、ブランチを削除する
+5. push の前に `/code-review medium` を実行し、指摘を確認する（結果は画面に出るだけで、保存されない。直す場合は、1タスクとして扱う）
+6. `git push` して PR を作る（人間が行う）。人間のレビューと承認は、PR 上（コメント、Approve）で行う。これが承認の記録になる
+7. 残したい AI の指摘は、PR にコメントとして転記する。PR を作った後に `/code-review medium <PR番号> --comment` を実行して、投稿まで自動で行う方法もある
+8. CI が通り、承認されたら `main` にマージし、ブランチを削除する
 
 不具合の修正は、`fix/YYYYMMDD-xxx` ブランチを切り、`docs/specs/_template-bugfix/` を `docs/specs/YYYYMMDD-xxx/` にコピーして、`bugfix.md` に再現手順・原因・修正方針を書いてから着手する。
