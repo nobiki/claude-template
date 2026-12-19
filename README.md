@@ -54,7 +54,7 @@ make setup   # MISSING が出なければOK
 ### 最初に1度だけやること
 
 1. このテンプレートをコピーして `git init`
-2. `docs/steering/` の4ファイルを埋める（ここは人間が書く）
+2. `docs/steering/` の4ファイルを埋める
 3. `Makefile` の fmt / lint / test を使う言語のものに差し替える
 4. `make check` が通る状態にする
 
