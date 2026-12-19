@@ -23,7 +23,17 @@
 - requirements.md と design.md は、人間の承認なしに変更しない
 - tasks.md は1タスクずつ進め、完了したらチェックを入れる
 - 不具合の修正は bugfix.md に再現手順・原因・修正方針を書いてから着手する
+  - 置き場所は `docs/specs/<日付-名前>/bugfix.md`（ブランチ `fix/<日付-名前>` と同じ名前）
 - 雛形は docs/specs/_template-feature/ と docs/specs/_template-bugfix/ にある
+
+## ブランチと PR（GitHub Flow）
+- `main` は常にリリース可能に保つ。`main` に直接コミットしない
+- 作業は `main` から短命のブランチを切って行う
+  - 機能: `spec/<日付-名前>`（Spec のディレクトリ名と同じ）
+  - 不具合修正: `fix/<日付-名前>`
+- 1つの Spec（または不具合修正）を、1つの PR にする
+- PR を作る前に `make check` を通す。`git push` と PR の作成は人間が行い、AI は PR 本文の案を示す
+- マージ後は、ブランチを削除する
 
 ## 進め方
 - 変更は小さく保つ。1タスクで複数の関心事を混ぜない

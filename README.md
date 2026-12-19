@@ -51,13 +51,15 @@ make setup # MISSING が出なければOK
 2. `docs/steering/` の4ファイルを埋める
 3. `Makefile` の fmt / lint / test を使う言語のものに差し替える
 4. `make check` が通る状態にする
-5. Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
+5. GitHub で `main` を保護する（PR 必須、CI 必須、force push 禁止）
+6. Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
 
 ### 新しいタスクが出るたびにやること
 
-1. `claude` を起動して `/new-spec xxx ＜機能名＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
+1. `claude` を起動して `/new-spec xxx ＜機能名＞`（`spec/YYYYMMDD-xxx` ブランチと `docs/specs/YYYYMMDD-xxx/` が作られる）
 2. requirements → design → tasks の順に、各ファイルを確認して承認する
 3. `/next-task YYYYMMDD-xxx` を実行し、差分をレビューしてコミットする
 4. tasks.md の未完了タスクがなくなるまで、3 を繰り返す
+5. `git push` して PR を作る（人間が行う）。CI が通ったら `main` にマージし、ブランチを削除する
 
-不具合の修正は、`docs/specs/_template-bugfix/` を使い、`bugfix.md` に再現手順・原因・修正方針を書いてから着手する。
+不具合の修正は、`fix/YYYYMMDD-xxx` ブランチを切り、`docs/specs/_template-bugfix/` を `docs/specs/YYYYMMDD-xxx/` にコピーして、`bugfix.md` に再現手順・原因・修正方針を書いてから着手する。
