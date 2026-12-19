@@ -16,8 +16,9 @@
 - チェックを通すためにテストを消したり、無効化したりしない
 
 ## 仕様の扱い
-- 機能の作業は docs/specs/<番号-名前>/ で requirements.md → design.md → tasks.md の順に進める
-  - <番号>は、`YYYYMMDDHHIISS`で記載する
+- 機能の作業は docs/specs/<日付-名前>/ で requirements.md → design.md → tasks.md の順に進める
+  - <日付>は `YYYYMMDD`、<名前>は英小文字とハイフン（例: `20261219-user-login`）
+  - 日付は推測せず `date +%Y%m%d` で取得する
 - 各ファイルを書き終えたら止まり、人間の承認を待つ
 - requirements.md と design.md は、人間の承認なしに変更しない
 - tasks.md は1タスクずつ進め、完了したらチェックを入れる

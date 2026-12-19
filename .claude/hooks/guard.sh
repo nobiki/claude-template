@@ -15,8 +15,8 @@ patterns=(
   'terraform +(apply|destroy)'
   'aws .*(delete|terminate|remove|put-bucket-policy)'
   '--profile[= ]*prod'
-  'rm +-[a-zA-Z]*r[a-zA-Z]*f? +(/|~|\$HOME)( |$)'
-  'git +push +.*(-f|--force)'
+  'rm +-[a-zA-Z]*r[a-zA-Z]* +(/|~|\$HOME)/?\*?( |$)'
+  'git +(.+ +)?push +(.+ +)?(-f|--force)( |=|$)'
   'kubectl +.*(delete|apply).*(prod|production)'
 )
 

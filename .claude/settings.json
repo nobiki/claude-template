@@ -1,11 +1,13 @@
 {
   "sandbox": {
-    "enabled": true
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false
   },
   "permissions": {
     "allow": [
       "Bash(make:*)",
-      "Bash(git status)",
+      "Bash(git status *)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(terraform plan:*)",
@@ -24,7 +26,10 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(~/.aws/**)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)",
+      "Edit(./.claude/hooks/**)"
     ]
   },
   "hooks": {

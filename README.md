@@ -41,9 +41,9 @@ make setup   # MISSING が出なければOK
 2. `docs/steering/` の4ファイルを埋める
 3. `Makefile` の fmt / lint / test を使う言語のものに差し替え
 4. `make check` が通る状態にする
-5. `claude` を起動して `/new-spec 001-xxx ＜機能の説明＞`
+5. `claude` を起動して `/new-spec xxx ＜機能の説明＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
 6. requirements → design → tasks をそれぞれ承認しながら進める
-7. `/next-task 001-xxx` を繰り返す。差分をレビューしてコミット
+7. `/next-task YYYYMMDD-xxx` を繰り返す。差分をレビューしてコミット
 
 ## Boundary の中身
 
