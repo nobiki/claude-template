@@ -12,11 +12,11 @@ lint: ## リンター・型チェック
 test: ## テスト
 	@echo "test: TODO（例: npm test / pytest）"
 
-security: ## 秘密情報スキャン（Boundary）
+security: ## 秘密情報が含まれていないかスキャン（Boundary）
 	@command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks が未インストールです（README 参照）"; exit 1; }
 	gitleaks dir . --no-banner --redact
 
-setup: ## 必要なツールの確認（足りなければ実行すべきコマンドを表示。インストールはしない）
+setup: ## 必要なツールの確認
 	@missing=0; apt_pkgs=""; need_gitleaks=0; need_claude=0; \
 	for c in git make jq gitleaks bwrap socat claude; do \
 	  if command -v $$c >/dev/null 2>&1; then echo "ok      $$c"; continue; fi; \

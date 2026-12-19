@@ -1,6 +1,6 @@
 # claude-template
 
-Claude Code でフロンティアエンジニアリングを始めるためのテンプレート
+Claude CodeでFrontier engineeringを始めるためのテンプレート
 
 | 分類 | 役割 | 置き場所 |
 |---|---|---|
@@ -25,15 +25,9 @@ Spec と Steering は AI が「読んで従う」もの、Boundary は AI が従
 ## Setup
 
 ```bash
-sudo apt update
-sudo apt install -y git make jq bubblewrap socat
-scripts/install-gitleaks.sh   # gitleaks（~/.local/bin）
-curl -fsSL https://claude.ai/install.sh | bash   # Claude Code
-
-make setup   # MISSING が出なければOK
+make setup # MISSING が出なければOK
 ```
 
-- Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
 
 ## Boundary
 
@@ -57,10 +51,11 @@ make setup   # MISSING が出なければOK
 2. `docs/steering/` の4ファイルを埋める
 3. `Makefile` の fmt / lint / test を使う言語のものに差し替える
 4. `make check` が通る状態にする
+5. Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
 
-### 新しい機能・タスクが出るたびにやること
+### 新しいタスクが出るたびにやること
 
-1. `claude` を起動して `/new-spec xxx ＜機能の説明＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
+1. `claude` を起動して `/new-spec xxx ＜機能名＞`（`docs/specs/YYYYMMDD-xxx/` が作られる）
 2. requirements → design → tasks の順に、各ファイルを確認して承認する
 3. `/next-task YYYYMMDD-xxx` を実行し、差分をレビューしてコミットする
 4. tasks.md の未完了タスクがなくなるまで、3 を繰り返す
