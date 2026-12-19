@@ -10,36 +10,48 @@ Claude Code でフロンティアエンジニアリングを始めるための�
 
 Spec と Steering は AI が「読んで従う」もの、Boundary は AI が従わなくても「強制される」もの。
 
+```
+.
+├── AGENTS.md / CLAUDE.md   # Steering（AIへの指示）
+├── docs/
+│   ├── steering/          # Steering（前提知識）
+│   ├── specs/             # Spec（機能ごとの仕様）
+│   └── decisions/         # ADR（設計判断の記録）
+├── .claude/                # Boundary（権限・hooks・サンドボックス）
+├── src/                    # ソースコード
+└── tests/                  # テスト
+```
+
 ## Setup
 
 ```bash
 sudo apt update
 sudo apt install -y git make jq bubblewrap socat
-# gitleaks: https://github.com/gitleaks/gitleaks/releases から linux_x64 を取得して PATH に置く
+scripts/install-gitleaks.sh   # gitleaks（~/.local/bin）
 curl -fsSL https://claude.ai/install.sh | bash   # Claude Code
+
 make setup   # MISSING が出なければOK
 ```
 
-- リポジトリは `/mnt/c` ではなく WSL 側（`~/` 配下）に置く
-- `ANTHROPIC_API_KEY` は未設定のままにする（Pro / Max のサブスクリプションで動かすため）
 - Claude Code 起動後に `/sandbox` で依存関係とサンドボックスの状態を確認する
 
 ## 新しいプロジェクトの始め方
 
 1. このテンプレートをコピーして `git init`
-2. `docs/steering/` の4ファイルを埋める（ここは人間が書く）
-3. `Makefile` の fmt / lint / test を使う言語のものに差し替え、`make check` が通る状態にする
-4. `claude` を起動して `/new-spec 001-xxx ＜機能の説明＞`
-5. requirements → design → tasks をそれぞれ承認しながら進める
-6. `/next-task 001-xxx` を繰り返す。差分をレビューしてコミット
+2. `docs/steering/` の4ファイルを埋める
+3. `Makefile` の fmt / lint / test を使う言語のものに差し替え
+4. `make check` が通る状態にする
+5. `claude` を起動して `/new-spec 001-xxx ＜機能の説明＞`
+6. requirements → design → tasks をそれぞれ承認しながら進める
+7. `/next-task 001-xxx` を繰り返す。差分をレビューしてコミット
 
 ## Boundary の中身
 
 - **最重要**: 本番の AWS プロファイルや SSH 鍵をこの WSL 環境に置かない
 - `.claude/settings.json`
-  - `allow`: 確認なしで実行（make, git status/diff/log, terraform plan など）
-  - `ask`: 毎回承認（git push, PR作成）
-  - `deny`: 禁止（terraform apply/destroy, force push, .env や ~/.aws の読み取り）
+  - `allow`: 確認なしで実行
+  - `ask`: 毎回承認
+  - `deny`: 禁止
   - サンドボックスを有効化
 - `.claude/hooks/guard.sh`: `&&` 連結などで deny をすり抜けた危険コマンドを実行前に止める
 - `make security`: gitleaks で秘密情報の混入をチェック（CI でも実行）

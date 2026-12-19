@@ -17,6 +17,7 @@
 
 ## 仕様の扱い
 - 機能の作業は docs/specs/<番号-名前>/ で requirements.md → design.md → tasks.md の順に進める
+  - <番号>は、`YYYYMMDDHHIISS`で記載する
 - 各ファイルを書き終えたら止まり、人間の承認を待つ
 - requirements.md と design.md は、人間の承認なしに変更しない
 - tasks.md は1タスクずつ進め、完了したらチェックを入れる
