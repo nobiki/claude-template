@@ -1,0 +1,27 @@
+# sandbox が作るダミー（コミットしない）
+/.bash_profile
+/.bashrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
+/.claude/agents
+/.claude/launch.json
+/.claude/loop.md
+/.claude/output-styles
+/.claude/routines
+/.claude/scheduled_tasks.json
+/.claude/skills
+/.claude/workflows
+
+# 個人用の Claude Code 設定
+/.claude/settings.local.json
+
+# 秘密情報
+.env
+.env.*
