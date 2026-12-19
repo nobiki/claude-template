@@ -57,7 +57,7 @@ make setup # MISSING が出なければOK
 ### 新しいタスクが出るたびにやること
 
 1. `claude` を起動して `/new-spec xxx ＜機能名＞`（`spec/YYYYMMDD-xxx` ブランチと `docs/specs/YYYYMMDD-xxx/` が作られる）
-2. `docs/spec/YYYYMMDD-xxx/requirements.md` → `design.md` → `tasks.md` の順に、各ファイルを確認して承認する
+2. `docs/specs/YYYYMMDD-xxx/requirements.md` → `design.md` → `tasks.md` の順に、各ファイルを確認して承認する
 3. `/next-task YYYYMMDD-xxx` を実行し、差分をレビューしてコミットする
 4. tasks.md の未完了タスクがなくなるまで、3 を繰り返す
 5. push の前に `/code-review medium` を実行し、指摘を確認する（結果は画面に出るだけで、保存されない。直す場合は、1タスクとして扱う）
