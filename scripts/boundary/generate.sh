@@ -195,6 +195,10 @@ print_summary() {
     echo "boundary: 強制のないルール（AI への指示のみ。違反しても、止まりません）" >&2
     printf '%s\n' "$unenforced" >&2
   fi
+  # パターンが0件でも、guard.sh は、拒否もエラーもしない。止まっていると、思い込まないように、警告する
+  if [ -z "$(values_of パターン)" ]; then
+    echo "boundary: 警告: パターンが1件もありません。guard.sh は、何も止めません（Bash コマンドの拒否は、permissions の deny だけになります）" >&2
+  fi
 }
 
 # 書き込みは、すべて作り終えてから行う（途中で失敗しても、片方だけ更新されないようにする）

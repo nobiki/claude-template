@@ -100,6 +100,20 @@ fresh; rm "$out/guard-patterns.txt"
 check_case patterns-missing ng 'がありません'
 if [ ! -e "$out/guard-patterns.txt" ]; then ok "check/does-not-create"; else ng "check/does-not-create" "--check が guard-patterns.txt を作った"; fi
 
+# パターンが 0 件のとき、guard.sh は何も止めない。生成時と --check の両方で警告し、失敗はしないこと
+warn_msg='guard.sh は、何も止めません'
+nd="$fixtures/gen/no-patterns"
+name="no-patterns/warns-on-generate"
+if got=$(run_gen "$nd/boundary" "$nd/settings.json") && printf '%s' "$got" | grep -qF -- "$warn_msg"; then ok "$name"; else ng "$name" "生成時に警告が出ない（または失敗した）: $got"; fi
+name="no-patterns/warns-on-check"
+if got=$(BOUNDARY_DIR="$nd/boundary" SETTINGS="$out/settings.json" PATTERNS="$out/guard-patterns.txt" "$script" --check 2>&1) && printf '%s' "$got" | grep -qF -- "$warn_msg"; then
+  ok "$name"
+else
+  ng "$name" "--check で警告が出ない（または失敗した）: $got"
+fi
+name="no-patterns/silent-when-patterns-exist"
+if got=$(run_gen "$d/boundary" "$d/settings.json") && ! printf '%s' "$got" | grep -qF -- "$warn_msg"; then ok "$name"; else ng "$name" "パターンがあるのに、警告が出た（または失敗した）: $got"; fi
+
 # 種類の判定、件数、強制のないルールの一覧
 name="kinds"
 if ! err=$(run_gen "$fixtures/kinds/boundary"); then
