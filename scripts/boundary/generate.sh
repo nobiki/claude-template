@@ -150,10 +150,15 @@ rules=$(printf '%s\n' "$records" | grep -c '^RULE' || true)
 bad_regex=0
 while IFS=$'\t' read -r kind file line field value; do
   [ "$kind" = ITEM ] && [ "$field" = パターン ] || continue
+  # 空行を1行、入力して試す（入力が0行だと、何にも一致せず、空に一致するパターンを見逃す）
   rc=0
-  printf '' | grep -Eq -- "$value" 2>/dev/null || rc=$?
+  printf '\n' | grep -Eq -- "$value" 2>/dev/null || rc=$?
   if [ "$rc" -gt 1 ]; then
     echo "${file}:${line}: パターンが、正規表現として不正です（grep -E で、解釈できません）: ${value}" >&2
+    bad_regex=1
+  elif [ "$rc" -eq 0 ]; then
+    # 空に一致するパターンは、どのコマンドにも一致する。guard.sh が、すべての Bash を止めてしまう
+    echo "${file}:${line}: パターンが、空の入力に一致します（すべてのコマンドを止めてしまいます）: ${value}" >&2
     bad_regex=1
   fi
 done <<< "$records"
