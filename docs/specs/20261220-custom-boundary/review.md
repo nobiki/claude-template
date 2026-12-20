@@ -2,7 +2,7 @@
 
 <!-- 承認の正本は、PR 上の Approve。ここは、PR とあわせて後から追えるようにするための記録 -->
 
-- PR: <URL>（PR を作った後に記入する）
+- PR: https://github.com/nobiki/claude-template/pull/4
 - 対象: `spec/20261220-custom-boundary`（`eaa2e24` 〜 `97dd368`）
 
 ## AI レビュー（`/code-review`）
