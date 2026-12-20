@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# boundary/*.md を解析・検証する。生成は、後続のタスクで追加する。
+# boundary/*.md を解析・検証し、次の2つを生成する。
+#   - SETTINGS の permissions.allow / ask / deny（他のキーは、そのまま残す）
+#   - PATTERNS（guard.sh が読む正規表現。1行に1つ）
+# 検証に失敗したときは、何も書き込まない。
 #
 # 書式（1つのルール）:
 #   ## ルール名
@@ -9,15 +12,30 @@
 #   - パターン: `guard.sh の正規表現`       （任意。1行に1つ）
 #   - 仕組み: 検査の仕組み                  （任意）
 #
-# 環境変数 BOUNDARY_DIR で、読み込み先を差し替えられる（テスト用）
+# 使い方:
+#   generate.sh           生成して、SETTINGS と PATTERNS を更新する
+#   generate.sh --check   書き込まずに、生成結果とコミット済みの内容を比べる。食い違えば、差分を出して失敗する
+#
+# どちらも、種類（生成で強制 / 検査で強制 / AI への指示のみ）ごとの件数と、強制のないルールを表示する。
+# 環境変数 BOUNDARY_DIR / SETTINGS / PATTERNS で、入出力先を差し替えられる（テスト用）
 set -euo pipefail
 
+mode=generate
+case "${1:-}" in
+  "") ;;
+  --check) mode=check ;;
+  *) echo "使い方: generate.sh [--check]" >&2; exit 2 ;;
+esac
+
 BOUNDARY_DIR="${BOUNDARY_DIR:-boundary}"
+SETTINGS="${SETTINGS:-.claude/settings.json}"
+PATTERNS="${PATTERNS:-.claude/hooks/guard-patterns.txt}"
 
 die() { echo "generate.sh: $*" >&2; exit 1; }
 
 command -v jq >/dev/null 2>&1 || die "jq が見つかりません（make setup を実行してください）"
 [ -d "$BOUNDARY_DIR" ] || die "$BOUNDARY_DIR がありません"
+[ -f "$SETTINGS" ] || die "$SETTINGS がありません"
 
 # README.md は説明用なので、対象から除く。順序は、ファイル名の昇順で固定する
 files=()
@@ -100,3 +118,79 @@ parse_rules() {
 records=$(parse_rules "${files[@]}") || exit 1
 rules=$(printf '%s\n' "$records" | grep -c '^RULE' || true)
 echo "boundary: ${rules} 件のルールを検証しました" >&2
+
+# 指定した項目の値を、出現順に、重複を除いて取り出す
+values_of() {
+  printf '%s\n' "$records" | awk -F'\t' -v f="$1" '$1 == "ITEM" && $4 == f { print $5 }' | awk '!seen[$0]++'
+}
+json_array() { jq -Rn '[inputs]'; }
+
+allow=$(values_of 許可 | json_array)
+ask=$(values_of 確認 | json_array)
+deny=$(values_of 禁止 | json_array)
+
+# 種類の判定: 権限（禁止/確認/許可）があれば生成で強制、仕組みがあれば検査で強制、どちらもなければ AI への指示のみ
+kinds=$(printf '%s\n' "$records" | awk -F'\t' '
+  function flush() {
+    if (!have) return
+    print (gen ? "生成で強制" : (mech ? "検査で強制" : "AI への指示のみ")) "\t" name "\t" loc
+  }
+  $1 == "RULE" { flush(); have = 1; name = $4; loc = $2 ":" $3; gen = 0; mech = 0; next }
+  $1 == "ITEM" { if ($4 == "禁止" || $4 == "確認" || $4 == "許可") gen = 1; else if ($4 == "仕組み") mech = 1 }
+  END { flush() }
+')
+
+print_summary() {
+  local k
+  echo "boundary: 種類ごとの件数" >&2
+  for k in "生成で強制" "検査で強制" "AI への指示のみ"; do
+    printf '  %s: %s\n' "$k" "$(printf '%s\n' "$kinds" | awk -F'\t' -v k="$k" '$1 == k' | wc -l)" >&2
+  done
+  local unenforced
+  unenforced=$(printf '%s\n' "$kinds" | awk -F'\t' '$1 == "AI への指示のみ" { print "  - " $2 " (" $3 ")" }')
+  if [ -n "$unenforced" ]; then
+    echo "boundary: 強制のないルール（AI への指示のみ。違反しても、止まりません）" >&2
+    printf '%s\n' "$unenforced" >&2
+  fi
+}
+
+# 書き込みは、すべて作り終えてから行う（途中で失敗しても、片方だけ更新されないようにする）
+tmp_settings=$(mktemp)
+tmp_patterns=$(mktemp)
+trap 'rm -f "$tmp_settings" "$tmp_patterns"' EXIT
+
+jq --argjson allow "$allow" --argjson ask "$ask" --argjson deny "$deny" \
+  '.permissions = ((.permissions // {}) + {allow: $allow, ask: $ask, deny: $deny})' \
+  "$SETTINGS" > "$tmp_settings"
+
+{
+  echo "# boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。"
+  values_of パターン
+} > "$tmp_patterns"
+
+if [ "$mode" = check ]; then
+  drift=0
+  # settings.json は、整形の違いを無視して、内容で比べる（配列の順序は、区別する）
+  if ! diff -u --label "$SETTINGS（コミット済み）" --label "生成結果" \
+      <(jq -S . "$SETTINGS") <(jq -S . "$tmp_settings") >&2; then
+    drift=1
+  fi
+  if [ ! -f "$PATTERNS" ]; then
+    echo "$PATTERNS がありません" >&2
+    drift=1
+  elif ! diff -u --label "$PATTERNS（コミット済み）" --label "生成結果" "$PATTERNS" "$tmp_patterns" >&2; then
+    drift=1
+  fi
+  print_summary
+  if [ "$drift" -ne 0 ]; then
+    echo "boundary: 生成物が boundary/ と食い違っています。人間が make boundary を実行して、更新してください" >&2
+    exit 1
+  fi
+  echo "boundary: 生成物は、boundary/ と一致しています" >&2
+  exit 0
+fi
+
+cat "$tmp_settings" > "$SETTINGS"
+cat "$tmp_patterns" > "$PATTERNS"
+echo "boundary: ${SETTINGS} と ${PATTERNS} を生成しました" >&2
+print_summary

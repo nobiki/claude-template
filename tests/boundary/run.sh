@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# boundary の生成スクリプトのテスト。フィクスチャごとに、期待どおりの成否と、エラー内容を確かめる
+# boundary の生成スクリプトのテスト。フィクスチャごとに、期待どおりの成否・エラー・生成物を確かめる
 set -u
 cd "$(dirname "$0")/../.."
 
@@ -8,24 +8,31 @@ fixtures=tests/boundary/fixtures
 pass=0
 fail=0
 
-ok()  { pass=$((pass + 1)); echo "ok   $1"; }
-ng()  { fail=$((fail + 1)); echo "FAIL $1: $2"; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+ok() { pass=$((pass + 1)); echo "ok   $1"; }
+ng() { fail=$((fail + 1)); echo "FAIL $1: $2"; }
+
+# 本物の .claude/ を書き換えないよう、出力先は、必ず一時ファイルにする
+run_gen() { # $1=boundary ディレクトリ  $2=settings の入力（省略時は、空の設定）
+  local out="$work/out"
+  rm -rf "$out"; mkdir -p "$out"
+  if [ -n "${2:-}" ]; then cp "$2" "$out/settings.json"; else echo '{}' > "$out/settings.json"; fi
+  BOUNDARY_DIR="$1" SETTINGS="$out/settings.json" PATTERNS="$out/guard-patterns.txt" "$script" 2>&1 >/dev/null
+}
 
 # 正常系: 成功（終了コード 0）すること
 for d in "$fixtures"/valid/*/; do
   name="valid/$(basename "$d")"
-  if err=$(BOUNDARY_DIR="$d/boundary" "$script" 2>&1 >/dev/null); then
-    ok "$name"
-  else
-    ng "$name" "成功するはずが失敗した: $err"
-  fi
+  if err=$(run_gen "$d/boundary"); then ok "$name"; else ng "$name" "成功するはずが失敗した: $err"; fi
 done
 
 # 異常系: 失敗し、期待するメッセージが標準エラーに出ること
 for d in "$fixtures"/invalid/*/; do
   name="invalid/$(basename "$d")"
   expect=$(cat "$d/expect-error")
-  if err=$(BOUNDARY_DIR="$d/boundary" "$script" 2>&1 >/dev/null); then
+  if err=$(run_gen "$d/boundary"); then
     ng "$name" "失敗するはずが成功した"
   elif printf '%s' "$err" | grep -qF -- "$expect"; then
     ok "$name"
@@ -33,6 +40,102 @@ for d in "$fixtures"/invalid/*/; do
     ng "$name" "期待するメッセージ「$expect」がない: $err"
   fi
 done
+
+# settings.json がないときは、何も作らずに失敗する
+name="invalid/no-settings"
+if err=$(BOUNDARY_DIR="$fixtures/valid/instruction-only/boundary" SETTINGS="$work/none.json" PATTERNS="$work/none.txt" "$script" 2>&1 >/dev/null); then
+  ng "$name" "失敗するはずが成功した"
+elif [ -e "$work/none.txt" ]; then
+  ng "$name" "失敗したのに guard-patterns.txt を書いた"
+elif printf '%s' "$err" | grep -qF -- 'がありません'; then
+  ok "$name"
+else
+  ng "$name" "期待するメッセージがない: $err"
+fi
+
+# 生成: 期待出力と一致し、他のキーが残り、2回目も同じ結果になること
+for d in "$fixtures"/gen/*/; do
+  name="gen/$(basename "$d")"
+  if ! err=$(run_gen "$d/boundary" "$d/settings.json"); then ng "$name" "生成に失敗した: $err"; continue; fi
+  out="$work/out"
+  if ! diff <(jq -S . "$out/settings.json") <(jq -S . "$d/expected-settings.json") >"$work/diff" 2>&1; then
+    ng "$name" "settings.json が期待と違う: $(cat "$work/diff")"; continue
+  fi
+  if ! diff "$out/guard-patterns.txt" "$d/expected-patterns.txt" >"$work/diff" 2>&1; then
+    ng "$name" "guard-patterns.txt が期待と違う: $(cat "$work/diff")"; continue
+  fi
+  first=$(cat "$out/settings.json" "$out/guard-patterns.txt")
+  BOUNDARY_DIR="$d/boundary" SETTINGS="$out/settings.json" PATTERNS="$out/guard-patterns.txt" "$script" >/dev/null 2>&1
+  if [ "$first" = "$(cat "$out/settings.json" "$out/guard-patterns.txt")" ]; then ok "$name"; else ng "$name" "2回目の結果が違う（決定的でない）"; fi
+done
+
+# --check: 書き込まずに、生成結果とコミット済みの内容を比べる
+d="$fixtures/gen/basic"
+out="$work/out"
+run_check() { BOUNDARY_DIR="$d/boundary" SETTINGS="$out/settings.json" PATTERNS="$out/guard-patterns.txt" "$script" --check 2>&1; }
+# check_case 名前 期待する終了(ok|ng) [出力に含まれるべき文字列]
+check_case() {
+  local name="check/$1" want="$2" expect="${3:-}" got
+  if got=$(run_check); then got_exit=ok; else got_exit=ng; fi
+  if [ "$got_exit" != "$want" ]; then ng "$name" "終了が $want のはずが $got_exit: $got"; return; fi
+  if [ -n "$expect" ] && ! printf '%s' "$got" | grep -qF -- "$expect"; then ng "$name" "出力に「$expect」がない: $got"; return; fi
+  ok "$name"
+}
+fresh() { run_gen "$d/boundary" "$d/settings.json" >/dev/null; }
+
+fresh; check_case in-sync ok
+
+fresh; jq -c . "$out/settings.json" > "$work/c.json" && mv "$work/c.json" "$out/settings.json"
+check_case ignores-format ok
+
+fresh; jq '.permissions.allow += ["Extra"]' "$out/settings.json" > "$work/e.json" && mv "$work/e.json" "$out/settings.json"
+cp "$out/settings.json" "$work/before.json"
+check_case settings-drift ng '"Extra"'
+if cmp -s "$out/settings.json" "$work/before.json"; then ok "check/does-not-write"; else ng "check/does-not-write" "--check が settings.json を書き換えた"; fi
+
+fresh; echo 'extra-pattern' >> "$out/guard-patterns.txt"
+check_case patterns-drift ng '-extra-pattern'
+
+fresh; rm "$out/guard-patterns.txt"
+check_case patterns-missing ng 'がありません'
+if [ ! -e "$out/guard-patterns.txt" ]; then ok "check/does-not-create"; else ng "check/does-not-create" "--check が guard-patterns.txt を作った"; fi
+
+# 種類の判定、件数、強制のないルールの一覧
+name="kinds"
+if ! err=$(run_gen "$fixtures/kinds/boundary"); then
+  ng "$name" "生成に失敗した: $err"
+else
+  missing=""
+  for want in '生成で強制: 2' '検査で強制: 1' 'AI への指示のみ: 1' '何も強制しないルール'; do
+    printf '%s' "$err" | grep -qF -- "$want" || missing="$missing「$want」"
+  done
+  printf '%s' "$err" | grep -qF -- '検査の仕組みだけを指定するルール' && missing="$missing（検査のルールが、強制のない一覧に出ている）"
+  if [ -z "$missing" ]; then ok "$name"; else ng "$name" "出力に不足または過剰: $missing / $err"; fi
+fi
+
+# check-imports.sh: boundary/*.md（README.md を除く）が、すべて CLAUDE.md から import されていること
+imp=scripts/boundary/check-imports.sh
+run_imp() { # $1=フィクスチャ名 $2=CLAUDE.md のパス（省略時はフィクスチャ内）
+  BOUNDARY_DIR="$fixtures/imports/$1/boundary" CLAUDE_MD="${2:-$fixtures/imports/$1/CLAUDE.md}" "$imp" 2>&1
+}
+if got=$(run_imp ok); then ok "imports/ok"; else ng "imports/ok" "成功するはずが失敗した: $got"; fi
+
+name="imports/missing"
+if got=$(run_imp missing); then
+  ng "$name" "失敗するはずが成功した"
+else
+  bad=""
+  for want in '@boundary/git.md' '@boundary/files.md'; do
+    printf '%s' "$got" | grep -qF -- "$want" || bad="$bad「$want」"
+  done
+  printf '%s' "$got" | grep -qF -- '@boundary/commands.md' && bad="$bad（import 済みの commands.md を、欠けていると報告した）"
+  if [ -z "$bad" ]; then ok "$name"; else ng "$name" "出力が期待と違う: $bad / $got"; fi
+fi
+
+name="imports/no-claude-md"
+if got=$(run_imp ok "$work/none.md"); then
+  ng "$name" "失敗するはずが成功した"
+elif printf '%s' "$got" | grep -qF -- 'がありません'; then ok "$name"; else ng "$name" "期待するメッセージがない: $got"; fi
 
 echo "--- 成功 $pass / 失敗 $fail"
 [ "$fail" -eq 0 ]

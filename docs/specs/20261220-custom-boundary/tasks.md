@@ -12,14 +12,14 @@
   - `Makefile` に `boundary-test` を追加し、`check` に含める
   - 完了条件: `make check` が通る（`boundary-test` を含む）
 
-- [ ] 2. 生成を実装する（受け入れ条件 3）
+- [x] 2. 生成を実装する（受け入れ条件 3）
   - 先に期待出力（`permissions`、`guard-patterns.txt`）のフィクスチャを書く
     - 生成物が、ファイル名の昇順、出現順で、毎回同じになること
     - `sandbox` と `hooks` が、変わらないこと
   - `generate.sh` に、`settings.json` の `permissions` と `guard-patterns.txt` の生成を足す
   - 完了条件: `make check` が通る
 
-- [ ] 3. `--check` と、種類の一覧表示を実装する（受け入れ条件 2、5）
+- [x] 3. `--check` と、種類の一覧表示を実装する（受け入れ条件 2、5）
   - 先にテストを書く
     - 生成物が食い違うフィクスチャで、`--check` が失敗し、差分が出る
     - 一致するフィクスチャで、`--check` が成功する
@@ -27,7 +27,7 @@
   - `generate.sh --check` を実装する
   - 完了条件: `make check` が通る
 
-- [ ] 4. `check-imports.sh` を実装する（受け入れ条件 8 の一部）
+- [x] 4. `check-imports.sh` を実装する（受け入れ条件 8 の一部）
   - 先にテストを書く: `boundary/*.md`（`README.md` を除く）が、すべて `CLAUDE.md` から import されていれば成功し、欠けていれば失敗する
   - `scripts/boundary/check-imports.sh` を実装する
   - 完了条件: `make check` が通る

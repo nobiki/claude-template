@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": ["Bash(make:*)"],
+    "deny": ["Bash(terraform apply:*)", "Bash(git push --force:*)"],
+    "ask": ["Bash(git push:*)"]
+  },
+  "sandbox": { "enabled": true },
+  "hooks": { "PreToolUse": [] }
+}
