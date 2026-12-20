@@ -66,8 +66,18 @@ parse_rules() {
       perm["禁止"] = 1; perm["確認"] = 1; perm["許可"] = 1
       quoted["禁止"] = 1; quoted["確認"] = 1; quoted["許可"] = 1; quoted["パターン"] = 1
     }
-    FNR == 1 { finish_rule(); in_fence = 0 }
-    /^```/ { in_fence = !in_fence; next }
+    # コードブロックの閉じ忘れは、ファイルの末尾まで、読み飛ばされる。後ろのルールが消えるので、エラーにする
+    function check_fence() {
+      if (!in_fence) return
+      err(fence_file, fence_line, "コードブロック（```）が閉じられていません。これ以降のルールは、読み込まれません")
+      in_fence = 0
+    }
+    FNR == 1 { finish_rule(); check_fence() }
+    /^```/ {
+      in_fence = !in_fence
+      if (in_fence) { fence_file = FILENAME; fence_line = FNR }
+      next
+    }
     in_fence { next }
     /^## / {
       finish_rule()
@@ -123,6 +133,7 @@ parse_rules() {
     }
     END {
       finish_rule()
+      check_fence()
       if (nrules == 0) {
         print "boundary: ルールが1つもありません（## 見出しでルールを書いてください）" > "/dev/stderr"
         errors++
