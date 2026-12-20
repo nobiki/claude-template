@@ -129,14 +129,15 @@ allow=$(values_of 許可 | json_array)
 ask=$(values_of 確認 | json_array)
 deny=$(values_of 禁止 | json_array)
 
-# 種類の判定: 権限（禁止/確認/許可）があれば生成で強制、仕組みがあれば検査で強制、どちらもなければ AI への指示のみ
+# 種類の判定: 権限（禁止/確認/許可）かパターンがあれば生成で強制（guard.sh も、生成物で止める）、
+# 仕組みがあれば検査で強制、どれもなければ AI への指示のみ
 kinds=$(printf '%s\n' "$records" | awk -F'\t' '
   function flush() {
     if (!have) return
     print (gen ? "生成で強制" : (mech ? "検査で強制" : "AI への指示のみ")) "\t" name "\t" loc
   }
   $1 == "RULE" { flush(); have = 1; name = $4; loc = $2 ":" $3; gen = 0; mech = 0; next }
-  $1 == "ITEM" { if ($4 == "禁止" || $4 == "確認" || $4 == "許可") gen = 1; else if ($4 == "仕組み") mech = 1 }
+  $1 == "ITEM" { if ($4 == "禁止" || $4 == "確認" || $4 == "許可" || $4 == "パターン") gen = 1; else if ($4 == "仕組み") mech = 1 }
   END { flush() }
 ')
 

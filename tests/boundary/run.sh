@@ -106,9 +106,10 @@ if ! err=$(run_gen "$fixtures/kinds/boundary"); then
   ng "$name" "生成に失敗した: $err"
 else
   missing=""
-  for want in '生成で強制: 2' '検査で強制: 1' 'AI への指示のみ: 1' '何も強制しないルール'; do
+  for want in '生成で強制: 3' '検査で強制: 1' 'AI への指示のみ: 1' '何も強制しないルール'; do
     printf '%s' "$err" | grep -qF -- "$want" || missing="$missing「$want」"
   done
+  printf '%s' "$err" | grep -qF -- 'パターンだけを指定するルール' && missing="$missing（パターンのルールが、強制のない一覧に出ている）"
   printf '%s' "$err" | grep -qF -- '検査の仕組みだけを指定するルール' && missing="$missing（検査のルールが、強制のない一覧に出ている）"
   if [ -z "$missing" ]; then ok "$name"; else ng "$name" "出力に不足または過剰: $missing / $err"; fi
 fi
@@ -136,6 +137,30 @@ name="imports/no-claude-md"
 if got=$(run_imp ok "$work/none.md"); then
   ng "$name" "失敗するはずが成功した"
 elif printf '%s' "$got" | grep -qF -- 'がありません'; then ok "$name"; else ng "$name" "期待するメッセージがない: $got"; fi
+
+# 実物の boundary/ が、書式に沿っていて、CLAUDE.md から import されていること
+name="repo/boundary-valid"
+if err=$(run_gen boundary); then ok "$name"; else ng "$name" "$err"; fi
+name="repo/boundary-imported"
+if err=$("$imp" 2>&1); then ok "$name"; else ng "$name" "$err"; fi
+
+# 初回の生成が、導入時の Boundary（baseline/）と同等であること。順序は問わない。
+# 許容する差分は、deny への Edit(./boundary/**) の追加だけ。ルールを欠くと、失敗すること
+baseline=tests/boundary/baseline
+compare_baseline() { # $1=boundary ディレクトリ。差分を標準出力に出し、差分があれば失敗する
+  run_gen "$1" >/dev/null || return 1
+  local got want
+  got=$(jq -S '.permissions | {allow, ask, deny} | map_values(sort)' "$work/out/settings.json")
+  want=$(jq -S '.deny += ["Edit(./boundary/**)"] | map_values(sort)' "$baseline/permissions.json")
+  diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") || return 1
+  diff <(LC_ALL=C sort "$baseline/patterns.txt") <(grep -v '^#' "$work/out/guard-patterns.txt" | LC_ALL=C sort) || return 1
+}
+name="baseline/equivalent"
+if diffout=$(compare_baseline boundary); then ok "$name"; else ng "$name" "baseline と違う: $diffout"; fi
+
+name="baseline/detects-missing-rule"
+cp -r boundary "$work/boundary-lacking" && rm "$work/boundary-lacking/git.md"
+if compare_baseline "$work/boundary-lacking" >/dev/null; then ng "$name" "ルールを欠いても、差分が検出されなかった"; else ok "$name"; fi
 
 echo "--- 成功 $pass / 失敗 $fail"
 [ "$fail" -eq 0 ]

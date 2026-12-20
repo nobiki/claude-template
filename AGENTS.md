@@ -14,6 +14,11 @@
 - テストのみ: `make test`
 - フォーマット: `make fmt`
 
+## Boundary（boundary/）
+- `boundary/` の各ファイルは、従うべき制約である（`CLAUDE.md` から読み込まれる）。書式と、強制の種類は `boundary/README.md` を参照する
+- `boundary/` は編集しない。変更は人間が行い、`make boundary` で `.claude/` に反映する
+- 「AI への指示のみ」のルールも、強制されないだけで、守る。迷ったら、止まって確認する
+
 ## 完了の定義
 - `make check` が通ること。通るまで作業を終えない
 - 新しい振る舞いには必ずテストを追加する
