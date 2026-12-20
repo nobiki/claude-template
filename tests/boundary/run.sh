@@ -144,23 +144,32 @@ if err=$(run_gen boundary); then ok "$name"; else ng "$name" "$err"; fi
 name="repo/boundary-imported"
 if err=$("$imp" 2>&1); then ok "$name"; else ng "$name" "$err"; fi
 
-# 初回の生成が、導入時の Boundary（baseline/）と同等であること。順序は問わない。
-# 許容する差分は、deny への Edit(/boundary/**) の追加だけ。ルールを欠くと、失敗すること
+# 生成結果が、導入時の Boundary（baseline/）を、すべて含むこと。順序は問わない。
+# 基準に、deny の Edit(/boundary/**) を足したものが、最低限の制約。ルールの追加は許し、基準を弱める変更（欠落）だけを検出する
 baseline=tests/boundary/baseline
-compare_baseline() { # $1=boundary ディレクトリ。差分を標準出力に出し、差分があれば失敗する
+compare_baseline() { # $1=boundary ディレクトリ。欠けている項目を標準出力に出し、欠けがあれば失敗する
   run_gen "$1" >/dev/null || return 1
-  local got want
-  got=$(jq -S '.permissions | {allow, ask, deny} | map_values(sort)' "$work/out/settings.json")
-  want=$(jq -S '.deny += ["Edit(/boundary/**)"] | map_values(sort)' "$baseline/permissions.json")
-  diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") || return 1
-  diff <(LC_ALL=C sort "$baseline/patterns.txt") <(grep -v '^#' "$work/out/guard-patterns.txt" | LC_ALL=C sort) || return 1
+  local got missing missing_patterns
+  got=$(jq '.permissions | {allow, ask, deny}' "$work/out/settings.json")
+  missing=$(jq -nr --argjson g "$got" --slurpfile b "$baseline/permissions.json" '
+    ($b[0] | .deny += ["Edit(/boundary/**)"]) | to_entries[] | .key as $k | .value[] as $v
+    | select(($g[$k] | any(.[]; . == $v)) | not) | "\($k) に \($v) がない"')
+  missing_patterns=$(LC_ALL=C comm -23 <(LC_ALL=C sort "$baseline/patterns.txt") \
+    <(grep -v '^#' "$work/out/guard-patterns.txt" | LC_ALL=C sort) | sed 's/^/パターンがない: /')
+  [ -z "$missing$missing_patterns" ] || { printf '%s\n%s\n' "$missing" "$missing_patterns"; return 1; }
 }
-name="baseline/equivalent"
-if diffout=$(compare_baseline boundary); then ok "$name"; else ng "$name" "baseline と違う: $diffout"; fi
+name="baseline/includes-all"
+if diffout=$(compare_baseline boundary); then ok "$name"; else ng "$name" "基準が欠けている: $diffout"; fi
 
 name="baseline/detects-missing-rule"
 cp -r boundary "$work/boundary-lacking" && rm "$work/boundary-lacking/git.md"
 if compare_baseline "$work/boundary-lacking" >/dev/null; then ng "$name" "ルールを欠いても、差分が検出されなかった"; else ok "$name"; fi
+
+# 利用者が、自分のルールを足しても、通ること（追加は、許す。基準を弱める変更だけを、検出する）
+name="baseline/allows-added-rule"
+cp -r boundary "$work/boundary-added"
+printf '\n## 追加のルール\n- 内容: 内容\n- 理由: 理由\n- 確認: `Bash(kubectl apply:*)`\n- パターン: `extra +pattern`\n' >> "$work/boundary-added/commands.md"
+if diffout=$(compare_baseline "$work/boundary-added"); then ok "$name"; else ng "$name" "足したルールで失敗した: $diffout"; fi
 
 # make check が、生成物の食い違いと import 漏れの検査（boundary-check）を含むこと
 name="repo/check-includes-boundary-check"
