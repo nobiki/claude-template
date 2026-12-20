@@ -8,7 +8,7 @@
 
 `make boundary-check` が、生成結果とコミット済みの内容の食い違いと、`boundary/` の各ファイルが `CLAUDE.md` から import されているかを検査する。`make check` に含める。
 「検査で強制」と「AI への指示のみ」のルールは、`CLAUDE.md` の import を通じて AI が読み、`/code-review` が違反を指摘する。
-`boundary/` への `Edit` は deny する（ルールの1つとして、`boundary/files.md` に書き、生成で `settings.json` に反映する）。
+`boundary/` への `Edit` は deny する（ルールの1つとして、`boundary/files.md` に書き、生成で `settings.json` に反映する）。権限ルールは、`Edit(/boundary/**)`（`/` 始まりは、プロジェクト直下からのパス）と書く。`./boundary/**` と書くと、`tests/boundary/` や `scripts/boundary/` にも一致して、実装の編集まで止まるため。
 
 ## 変更するファイル・モジュール
 
@@ -70,7 +70,7 @@
 ### 生成の規則
 - 対象ファイルは、`boundary/*.md` のうち、`README.md` を除いたもの
 - 順序は、ファイル名の昇順、ファイル内の出現順。同じ入力から、同じ出力を作る（決定的）
-- 強制の種類は、項目から判定する。`禁止` / `確認` / `許可` がある → 生成で強制。`仕組み` がある → 検査で強制。どちらもない → AI への指示のみ。両方ある場合は、生成で強制
+- 強制の種類は、項目から判定する。`禁止` / `確認` / `許可` / `パターン` のどれかがある → 生成で強制（`パターン` は、`guard.sh` が止める）。`仕組み` がある → 検査で強制。どちらもない → AI への指示のみ。両方ある場合は、生成で強制
 - `settings.json` は、`permissions.allow`、`permissions.ask`、`permissions.deny` だけを置き換える。他のキーは、変更しない
 - `guard-patterns.txt` は、先頭にコメント（生成物であること）と、1行1パターン
 

@@ -33,10 +33,10 @@
   - 完了条件: `make check` が通る
 
 - [x] 5. `boundary/` の記述を作る（受け入れ条件 1、9 の型）
-  - 実施時の追加: 分野ファイル `workflow.md`（進め方）、`Makefile` の `boundary` と `boundary-check`（タスク 7 で必要）、`パターン` を「生成で強制」と判定する修正（design.md の判定規則の漏れ。design.md の修正は、承認待ち）
+  - 実施時の追加: 分野ファイル `workflow.md`（進め方）、`Makefile` の `boundary` と `boundary-check`（タスク 7 で必要）、`パターン` を「生成で強制」と判定する修正（design.md の判定規則の漏れ。design.md は、承認を得て修正済み）
   - `boundary/README.md`: 書式、項目、強制の種類の説明、分野の一覧
   - `boundary/commands.md`、`boundary/files.md`、`boundary/git.md`: 現在の `settings.json` と `guard.sh` の内容を、書式に沿って書き起こす
-    - 新しく足すルール: `boundary/` への `Edit` の禁止（`Edit(./boundary/**)`）
+    - 新しく足すルール: `boundary/` への `Edit` の禁止（`Edit(/boundary/**)`）
     - 強制のない例: AGENTS.md の「小さく変更する」など、数件
     - 検査で強制する例: 秘密情報の混入（`make security`）、`main` の保護（GitHub）
   - `CLAUDE.md` に、`boundary/` の各ファイルの import を足す
@@ -45,7 +45,7 @@
 
 - [x] 6. 初回の生成が、現在の設定と同等であることを確認する（受け入れ条件 4）
   - 一時ディレクトリに、書き込まずに生成し、現在の `settings.json` の `permissions` と、`guard.sh` のパターンと、集合として比較する（順序は問わない）
-  - 許容する差分は、`Edit(./boundary/**)` の追加だけ
+  - 許容する差分は、`Edit(/boundary/**)` の追加だけ
   - 差分があれば、`boundary/` を直す
   - 完了条件: 比較の結果（差分なし、または許容する差分のみ）を報告する。`make check` が通る
 
