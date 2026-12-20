@@ -88,6 +88,15 @@ parse_rules() {
     !/^- / { next }
     {
       rest = substr($0, 3)
+      # 既知の項目名の直後が、全角のコロン、または空白のない半角のコロンのとき、項目を書いたつもりで、
+      # 書式が崩れている（読み飛ばすと、強制の項目が、黙って落ちる）。項目名で始まるだけの説明は、対象にしない
+      for (n in allowed) {
+        if (index(rest, n "：") == 1 || (index(rest, n ":") == 1 && index(rest, n ": ") != 1)) {
+          err(FILENAME, FNR, "項目の書式が不正です（「" n ": 値」の形で、半角のコロンと空白を使ってください）: " $0)
+          bad = 1
+        }
+      }
+      if (bad) { bad = 0; next }
       idx = index(rest, ": ")
       if (idx == 0) next                      # 「項目: 値」の形でない箇条書きは、補足として読み飛ばす
       field = substr(rest, 1, idx - 1)
