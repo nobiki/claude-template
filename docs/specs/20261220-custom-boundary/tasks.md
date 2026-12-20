@@ -49,7 +49,7 @@
   - 差分があれば、`boundary/` を直す
   - 完了条件: 比較の結果（差分なし、または許容する差分のみ）を報告する。`make check` が通る
 
-- [ ] 7. 【あなた】生成物を反映し、`guard.sh` を変更する
+- [x] 7. 【あなた】生成物を反映し、`guard.sh` を変更する
   - 手順（この順番を守る。`guard.sh` を先に変更すると、パターンのファイルがなく、すべての Bash が拒否される）:
     1. `make boundary` を実行する（`settings.json` と `guard-patterns.txt` が更新される）
     2. `.claude/hooks/guard.sh` を、パターンを `guard-patterns.txt` から読むように変更する（AI が、差分を示す）

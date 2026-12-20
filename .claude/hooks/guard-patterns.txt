@@ -1,0 +1,7 @@
+# boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。
+terraform +(apply|destroy)
+aws .*(delete|terminate|remove|put-bucket-policy)
+--profile[= ]*prod
+rm +-[a-zA-Z]*r[a-zA-Z]* +(/|~|\$HOME)/?\*?( |$)
+kubectl +.*(delete|apply).*(prod|production)
+git +(.+ +)?push +(.+ +)?(-f|--force)( |=|$)

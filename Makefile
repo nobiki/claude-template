@@ -23,8 +23,9 @@ boundary-check: ## 生成物が boundary/ と一致し、すべて import され
 	@scripts/boundary/generate.sh --check
 	@scripts/boundary/check-imports.sh
 
-boundary-test: ## boundary の生成スクリプトのテスト
+boundary-test: ## boundary の生成スクリプトと、guard.sh のテスト
 	@tests/boundary/run.sh
+	@tests/boundary/guard-test.sh
 
 setup: ## 必要なツールの確認
 	@missing=0; apt_pkgs=""; need_gitleaks=0; need_claude=0; \
