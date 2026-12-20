@@ -145,13 +145,13 @@ name="repo/boundary-imported"
 if err=$("$imp" 2>&1); then ok "$name"; else ng "$name" "$err"; fi
 
 # 初回の生成が、導入時の Boundary（baseline/）と同等であること。順序は問わない。
-# 許容する差分は、deny への Edit(./boundary/**) の追加だけ。ルールを欠くと、失敗すること
+# 許容する差分は、deny への Edit(/boundary/**) の追加だけ。ルールを欠くと、失敗すること
 baseline=tests/boundary/baseline
 compare_baseline() { # $1=boundary ディレクトリ。差分を標準出力に出し、差分があれば失敗する
   run_gen "$1" >/dev/null || return 1
   local got want
   got=$(jq -S '.permissions | {allow, ask, deny} | map_values(sort)' "$work/out/settings.json")
-  want=$(jq -S '.deny += ["Edit(./boundary/**)"] | map_values(sort)' "$baseline/permissions.json")
+  want=$(jq -S '.deny += ["Edit(/boundary/**)"] | map_values(sort)' "$baseline/permissions.json")
   diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") || return 1
   diff <(LC_ALL=C sort "$baseline/patterns.txt") <(grep -v '^#' "$work/out/guard-patterns.txt" | LC_ALL=C sort) || return 1
 }
@@ -161,6 +161,15 @@ if diffout=$(compare_baseline boundary); then ok "$name"; else ng "$name" "basel
 name="baseline/detects-missing-rule"
 cp -r boundary "$work/boundary-lacking" && rm "$work/boundary-lacking/git.md"
 if compare_baseline "$work/boundary-lacking" >/dev/null; then ng "$name" "ルールを欠いても、差分が検出されなかった"; else ok "$name"; fi
+
+# make check が、生成物の食い違いと import 漏れの検査（boundary-check）を含むこと
+name="repo/check-includes-boundary-check"
+plan=$(make -n check 2>&1)
+if printf '%s' "$plan" | grep -qF -- 'generate.sh --check' && printf '%s' "$plan" | grep -qF -- 'check-imports.sh'; then
+  ok "$name"
+else
+  ng "$name" "make check が boundary-check を実行しない"
+fi
 
 echo "--- 成功 $pass / 失敗 $fail"
 [ "$fail" -eq 0 ]

@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 .PHONY: check fmt lint test security boundary boundary-check boundary-test setup
 
-check: fmt lint test security boundary-test ## すべてのチェック（完了の定義）
+check: fmt lint test security boundary-check boundary-test ## すべてのチェック（完了の定義）
 
 fmt: ## フォーマット
 	@echo "fmt: TODO（例: prettier --write . / ruff format / terraform fmt -recursive）"

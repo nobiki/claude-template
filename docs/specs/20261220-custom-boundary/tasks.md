@@ -57,7 +57,7 @@
   - 完了条件: `git diff` で、`settings.json` の差分が、タスク 6 で確認した内容と一致している
   - 注意: この反映で、`boundary/` への `Edit` が deny になり、AI は `boundary/` を編集できなくなる
 
-- [ ] 8. `check` に `boundary-check` を含める（受け入れ条件 5、8）
+- [x] 8. `check` に `boundary-check` を含める（受け入れ条件 5、8）
   - 先に、`boundary-check` が、現在のリポジトリで成功することを確認する
   - `Makefile` の `check` に、`boundary-check` を足す
   - 完了条件: `make check` が通る（`boundary-check` を含む）
