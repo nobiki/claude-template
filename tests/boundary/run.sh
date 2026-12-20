@@ -180,5 +180,19 @@ else
   ng "$name" "make check が boundary-check を実行しない"
 fi
 
+# guard-test.sh は、「止める」と「通す」が、それぞれ 1 件以上ないと、失敗すること（0 件で、緑にならない）
+guard_test=tests/boundary/guard-test.sh
+for c in only-allow:止める only-block:通す empty:止める; do
+  case_name=${c%%:*}; want_msg=${c##*:}
+  name="guard-test/zero-cases-$case_name"
+  if got=$(GUARD_CASES="$fixtures/guard/$case_name.txt" "$guard_test" 2>&1); then
+    ng "$name" "失敗するはずが成功した"
+  elif printf '%s' "$got" | grep -qF -- "$want_msg"; then
+    ok "$name"
+  else
+    ng "$name" "期待するメッセージ「$want_msg」がない: $got"
+  fi
+done
+
 echo "--- 成功 $pass / 失敗 $fail"
 [ "$fail" -eq 0 ]

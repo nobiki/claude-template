@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # .claude/hooks/guard.sh が、危険なコマンドを止め、安全なコマンドを通すことを確かめる。
-# guard.sh を、パターンのファイルから読む形に変えた前後で、同じ結果になるはずなので、変更の確認にも使う。
+# ケースは、tests/boundary/guard-cases.txt（環境変数 GUARD_CASES で差し替えられる）。
+# 「止める」と「通す」が、それぞれ 1 件以上ないときは、失敗する（何も確かめずに、緑にならないようにする）。
 set -u
 cd "$(dirname "$0")/../.."
 
 guard=.claude/hooks/guard.sh
+cases="${GUARD_CASES:-tests/boundary/guard-cases.txt}"
 pass=0
 fail=0
+blocks=0
+allows=0
+
+[ -f "$cases" ] || { echo "guard-test.sh: $cases がありません" >&2; exit 1; }
 
 # check 期待(block|allow) コマンド
 check() {
@@ -20,36 +26,21 @@ check() {
   fi
 }
 
-# 止める
-check block 'terraform apply'
-check block 'terraform destroy -auto-approve'
-check block 'terraform  apply -var x=1'
-check block 'aws ec2 terminate-instances --instance-ids i-123'
-check block 'aws s3api delete-bucket --bucket b'
-check block 'aws s3 ls --profile prod'
-check block 'aws s3 ls --profile=prod-admin'
-check block 'rm -rf /'
-check block 'rm -rf ~'
-check block 'rm -fr $HOME'
-check block 'rm -rf /*'
-check block 'git push --force origin main'
-check block 'git push -f'
-check block 'git push origin main --force'
-check block 'git -C . push -f origin x'
-check block 'kubectl delete pod web -n production'
-check block 'kubectl apply -f x.yaml --namespace prod'
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in
+    ''|'#'*) continue ;;
+    'block '*) blocks=$((blocks + 1)); check block "${line#block }" ;;
+    'allow '*) allows=$((allows + 1)); check allow "${line#allow }" ;;
+    *) fail=$((fail + 1)); echo "FAIL ケースの書式が不正です（block か allow で始めてください）: $line" ;;
+  esac
+done < "$cases"
 
-# 通す
-check allow 'make check'
-check allow 'git status'
-check allow 'git log --oneline'
-check allow 'git push origin spec/20261220-custom-boundary'
-check allow 'rm -rf ./build'
-check allow 'rm file.txt'
-check allow 'terraform plan'
-check allow 'aws s3 ls'
-check allow 'aws s3 ls --profile dev'
-check allow 'kubectl get pods -n production'
+if [ "$blocks" -eq 0 ]; then
+  fail=$((fail + 1)); echo "FAIL 「止める」ケース（block）が1件もありません。guard が止めることを、確かめられません"
+fi
+if [ "$allows" -eq 0 ]; then
+  fail=$((fail + 1)); echo "FAIL 「通す」ケース（allow）が1件もありません。guard が通すことを、確かめられません"
+fi
 
-echo "--- guard: 成功 $pass / 失敗 $fail"
+echo "--- guard: 成功 $pass / 失敗 $fail（止める $blocks 件、通す $allows 件）"
 [ "$fail" -eq 0 ]
