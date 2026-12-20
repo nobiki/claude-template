@@ -125,6 +125,20 @@ parse_rules() {
 
 records=$(parse_rules "${files[@]}") || exit 1
 rules=$(printf '%s\n' "$records" | grep -c '^RULE' || true)
+# パターンは、guard.sh が grep -E で使う。不正な正規表現は、grep が終了コード 2 を返し、guard.sh では「不一致」と
+# 扱われて、黙って効かなくなる。生成の前に、検出する
+bad_regex=0
+while IFS=$'\t' read -r kind file line field value; do
+  [ "$kind" = ITEM ] && [ "$field" = パターン ] || continue
+  rc=0
+  printf '' | grep -Eq -- "$value" 2>/dev/null || rc=$?
+  if [ "$rc" -gt 1 ]; then
+    echo "${file}:${line}: パターンが、正規表現として不正です（grep -E で、解釈できません）: ${value}" >&2
+    bad_regex=1
+  fi
+done <<< "$records"
+[ "$bad_regex" -eq 0 ] || exit 1
+
 echo "boundary: ${rules} 件のルールを検証しました" >&2
 
 # 指定した項目の値を、出現順に、重複を除いて取り出す
