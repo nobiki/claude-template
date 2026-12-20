@@ -1,0 +1,33 @@
+# guard.sh のテストケース。1行1ケース: 「block コマンド」（止める）または「allow コマンド」（通す）
+# 空行と、# で始まる行は、読み飛ばす
+
+# 止める
+block terraform apply
+block terraform destroy -auto-approve
+block terraform  apply -var x=1
+block aws ec2 terminate-instances --instance-ids i-123
+block aws s3api delete-bucket --bucket b
+block aws s3 ls --profile prod
+block aws s3 ls --profile=prod-admin
+block rm -rf /
+block rm -rf ~
+block rm -fr $HOME
+block rm -rf /*
+block git push --force origin main
+block git push -f
+block git push origin main --force
+block git -C . push -f origin x
+block kubectl delete pod web -n production
+block kubectl apply -f x.yaml --namespace prod
+
+# 通す
+allow make check
+allow git status
+allow git log --oneline
+allow git push origin spec/20261220-custom-boundary
+allow rm -rf ./build
+allow rm file.txt
+allow terraform plan
+allow aws s3 ls
+allow aws s3 ls --profile dev
+allow kubectl get pods -n production

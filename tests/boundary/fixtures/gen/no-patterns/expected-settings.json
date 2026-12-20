@@ -1,0 +1,4 @@
+{
+  "permissions": { "allow": [], "ask": [], "deny": [] },
+  "sandbox": { "enabled": true }
+}

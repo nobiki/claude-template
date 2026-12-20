@@ -10,15 +10,17 @@ fi
 
 cmd=$(jq -r '.tool_input.command // ""')
 
-# 取り返しのつかない操作・本番への操作のパターン
-patterns=(
-  'terraform +(apply|destroy)'
-  'aws .*(delete|terminate|remove|put-bucket-policy)'
-  '--profile[= ]*prod'
-  'rm +-[a-zA-Z]*r[a-zA-Z]* +(/|~|\$HOME)/?\*?( |$)'
-  'git +(.+ +)?push +(.+ +)?(-f|--force)( |=|$)'
-  'kubectl +.*(delete|apply).*(prod|production)'
-)
+# 取り返しのつかない操作・本番への操作のパターン。boundary/ から生成される（make boundary）
+patterns_file="$(dirname "$0")/guard-patterns.txt"
+if [ ! -f "$patterns_file" ]; then
+  echo "guard.sh: $patterns_file がありません（make boundary を実行してください）。安全のため拒否します" >&2
+  exit 2
+fi
+patterns=()
+while IFS= read -r line; do
+  case "$line" in ''|'#'*) continue ;; esac
+  patterns+=("$line")
+done < "$patterns_file"
 
 for p in "${patterns[@]}"; do
   if printf '%s' "$cmd" | grep -Eq -- "$p"; then

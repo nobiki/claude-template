@@ -1,0 +1,2 @@
+allow make check
+allow git status

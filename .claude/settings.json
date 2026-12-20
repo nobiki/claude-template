@@ -7,20 +7,18 @@
   "permissions": {
     "allow": [
       "Bash(make:*)",
-      "Bash(git status *)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
       "Bash(terraform plan:*)",
       "Bash(terraform validate:*)",
-      "Bash(terraform fmt:*)"
+      "Bash(terraform fmt:*)",
+      "Bash(git status *)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
     ],
     "ask": [
       "Bash(git push:*)",
       "Bash(gh pr create:*)"
     ],
     "deny": [
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
       "Bash(terraform apply:*)",
       "Bash(terraform destroy:*)",
       "Read(./.env)",
@@ -29,7 +27,10 @@
       "Read(~/.ssh/**)",
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/settings.local.json)",
-      "Edit(./.claude/hooks/**)"
+      "Edit(./.claude/hooks/**)",
+      "Edit(/boundary/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
     ]
   },
   "hooks": {

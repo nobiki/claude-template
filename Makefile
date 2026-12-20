@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
-.PHONY: check fmt lint test security setup
+.PHONY: check fmt lint test security boundary boundary-check boundary-test setup
 
-check: fmt lint test security ## すべてのチェック（完了の定義）
+check: fmt lint test security boundary-check boundary-test ## すべてのチェック（完了の定義）
 
 fmt: ## フォーマット
 	@echo "fmt: TODO（例: prettier --write . / ruff format / terraform fmt -recursive）"
@@ -15,6 +15,17 @@ test: ## テスト
 security: ## 秘密情報が含まれていないかスキャン（Boundary）
 	@command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks が未インストールです（README 参照）"; exit 1; }
 	gitleaks dir . --no-banner --redact
+
+boundary: ## boundary/ から .claude/ の permissions と guard-patterns.txt を生成（人間が実行）
+	@scripts/boundary/generate.sh
+
+boundary-check: ## 生成物が boundary/ と一致し、すべて import されているか検査
+	@scripts/boundary/generate.sh --check
+	@scripts/boundary/check-imports.sh
+
+boundary-test: ## boundary の生成スクリプトと、guard.sh のテスト
+	@tests/boundary/run.sh
+	@tests/boundary/guard-test.sh
 
 setup: ## 必要なツールの確認
 	@missing=0; apt_pkgs=""; need_gitleaks=0; need_claude=0; \

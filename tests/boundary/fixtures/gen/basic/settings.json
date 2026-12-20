@@ -1,0 +1,5 @@
+{
+  "permissions": { "defaultMode": "default", "allow": ["Stale"], "deny": ["Stale"] },
+  "sandbox": { "enabled": true },
+  "hooks": { "PreToolUse": [] }
+}
