@@ -76,7 +76,15 @@ parse_rules() {
       next
     }
     /^# / { finish_rule(); next }
-    !in_rule { next }
+    !in_rule {
+      # ルールの外に、既知の項目があると、そのルールは、黙って無視される。気づけるように、エラーにする
+      # （項目名でない箇条書きは、説明として読み飛ばす）
+      if (/^- / && (i = index(substr($0, 3), ": ")) > 0) {
+        f = substr($0, 3, i - 1)
+        if (f in allowed) err(FILENAME, FNR, "ルールの外に項目「" f "」があります（## 見出しの下に書いてください）")
+      }
+      next
+    }
     !/^- / { next }
     {
       rest = substr($0, 3)
