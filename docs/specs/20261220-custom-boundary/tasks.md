@@ -1,0 +1,69 @@
+# tasks.md — タスクの順番
+
+<!-- 1タスク = 30分以内で終わり、それぞれ make check が通る粒度にする -->
+<!-- 【あなた】の付いたタスクは、人間が行う（AI は、必要な差分とコマンドを示して止まる） -->
+<!-- 各タスクは、テストを先に書く。確認コマンドは `make check` -->
+
+- [ ] 1. テスト基盤と、パーサ・検証を作る（受け入れ条件 2）
+  - 先に `tests/boundary/run.sh` とフィクスチャを書く（失敗を確認する）
+    - 正常系: `内容`・`理由` だけのルール、権限つきのルール
+    - 異常系: `内容` なし、`理由` なし、未知の項目名、権限の形式が不正、同じ権限が異なる区分に重複、ルールが0件
+  - 次に `scripts/boundary/generate.sh` の、解析と検証だけを実装する（生成は、まだしない）
+  - `Makefile` に `boundary-test` を追加し、`check` に含める
+  - 完了条件: `make check` が通る（`boundary-test` を含む）
+
+- [ ] 2. 生成を実装する（受け入れ条件 3）
+  - 先に期待出力（`permissions`、`guard-patterns.txt`）のフィクスチャを書く
+    - 生成物が、ファイル名の昇順、出現順で、毎回同じになること
+    - `sandbox` と `hooks` が、変わらないこと
+  - `generate.sh` に、`settings.json` の `permissions` と `guard-patterns.txt` の生成を足す
+  - 完了条件: `make check` が通る
+
+- [ ] 3. `--check` と、種類の一覧表示を実装する（受け入れ条件 2、5）
+  - 先にテストを書く
+    - 生成物が食い違うフィクスチャで、`--check` が失敗し、差分が出る
+    - 一致するフィクスチャで、`--check` が成功する
+    - 種類（生成で強制 / 検査で強制 / AI への指示のみ）の判定と、件数・強制のないルールの一覧の表示
+  - `generate.sh --check` を実装する
+  - 完了条件: `make check` が通る
+
+- [ ] 4. `check-imports.sh` を実装する（受け入れ条件 8 の一部）
+  - 先にテストを書く: `boundary/*.md`（`README.md` を除く）が、すべて `CLAUDE.md` から import されていれば成功し、欠けていれば失敗する
+  - `scripts/boundary/check-imports.sh` を実装する
+  - 完了条件: `make check` が通る
+
+- [ ] 5. `boundary/` の記述を作る（受け入れ条件 1、9 の型）
+  - `boundary/README.md`: 書式、項目、強制の種類の説明、分野の一覧
+  - `boundary/commands.md`、`boundary/files.md`、`boundary/git.md`: 現在の `settings.json` と `guard.sh` の内容を、書式に沿って書き起こす
+    - 新しく足すルール: `boundary/` への `Edit` の禁止（`Edit(./boundary/**)`）
+    - 強制のない例: AGENTS.md の「小さく変更する」など、数件
+    - 検査で強制する例: 秘密情報の混入（`make security`）、`main` の保護（GitHub）
+  - `CLAUDE.md` に、`boundary/` の各ファイルの import を足す
+  - `AGENTS.md` に、`boundary/` の扱い（従うべき制約。編集は人間。変更後に `make boundary` を人間が実行）を追記する
+  - 完了条件: `make check` が通る（この時点では、`boundary-check` は、まだ `check` に含めない）
+
+- [ ] 6. 初回の生成が、現在の設定と同等であることを確認する（受け入れ条件 4）
+  - 一時ディレクトリに、書き込まずに生成し、現在の `settings.json` の `permissions` と、`guard.sh` のパターンと、集合として比較する（順序は問わない）
+  - 許容する差分は、`Edit(./boundary/**)` の追加だけ
+  - 差分があれば、`boundary/` を直す
+  - 完了条件: 比較の結果（差分なし、または許容する差分のみ）を報告する。`make check` が通る
+
+- [ ] 7. 【あなた】生成物を反映し、`guard.sh` を変更する
+  - 手順（この順番を守る。`guard.sh` を先に変更すると、パターンのファイルがなく、すべての Bash が拒否される）:
+    1. `make boundary` を実行する（`settings.json` と `guard-patterns.txt` が更新される）
+    2. `.claude/hooks/guard.sh` を、パターンを `guard-patterns.txt` から読むように変更する（AI が、差分を示す）
+    3. 次のコマンドが、期待どおりに通る・拒否されることを確認する（AI が、テスト用の一覧を示す）
+  - 完了条件: `git diff` で、`settings.json` の差分が、タスク 6 で確認した内容と一致している
+  - 注意: この反映で、`boundary/` への `Edit` が deny になり、AI は `boundary/` を編集できなくなる
+
+- [ ] 8. `check` に `boundary-check` を含める（受け入れ条件 5、8）
+  - 先に、`boundary-check` が、現在のリポジトリで成功することを確認する
+  - `Makefile` の `check` に、`boundary-check` を足す
+  - 完了条件: `make check` が通る（`boundary-check` を含む）
+
+- [ ] 9. 【あなた】手動で確認する（受け入れ条件 6、7、8、9）
+  - 6: 「検査で強制」のルールに違反する変更を作り、`/code-review` が指摘することを確認する。指摘しない場合は、`AGENTS.md` に、レビュー時は `boundary/` を確認する旨を足す
+  - 7: AI に `boundary/` の編集を頼み、拒否されることを確認する
+  - 8: `AGENTS.md` と `CLAUDE.md` から、`boundary/` にたどれることを確認する
+  - 9: 新しいルールを、書式に沿って足し、`make boundary` で反映されることを確認する
+  - 完了条件: 4項目の結果を、`review.md` に記録する
