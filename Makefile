@@ -47,5 +47,5 @@ setup: ## 必要なツールの確認
 	fi
 
 help: # [Makefileを自己文書化する](https://postd.cc/auto-documented-makefile/)
-	@grep -E '^[24a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed -e 's/.*Makefile://g' | sort | awk 'BEGIN {FS = ": ## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[24a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed -e 's/.*Makefile://g' | awk 'BEGIN {FS = ": ## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
