@@ -82,3 +82,9 @@ make setup # MISSING が出なければOK
 9. CI が通り、承認されたら `main` にマージし、ブランチを削除する
 
 不具合の修正は、`fix/YYYYMMDD-xxx` ブランチを切り、`docs/specs/_template-bugfix/` を `docs/specs/YYYYMMDD-xxx/` にコピーして、`bugfix.md` に再現手順・原因・修正方針を書いてから着手する。
+
+## 既存のプロジェクトにルールをコピーする
+
+```bash
+./copy.sh /path/to/target
+```
