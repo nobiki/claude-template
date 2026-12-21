@@ -4,11 +4,13 @@
 .
 ├── AGENTS.md / CLAUDE.md   # Steering（AIへの指示）
 ├── docs/
-│   ├── steering/           # Steering（前提知識）
-│   ├── specs/              # Spec（機能ごとの仕様）
-│   └── decisions/          # ADR（設計判断の記録）
-├── .claude/                # Boundary（権限・hooks・サンドボックス）
-├── src/                    # アプリ本体
+│   ├── steering/          # Steering（前提知識）
+│   ├── specs/             # Spec（機能ごとの仕様）
+│   ├── decisions/         # ADR（設計判断の記録）
+│   └── boundary/          # Boundary の正本（自然言語で書く）
+├── .claude/                # Boundary（権限・hooks・サンドボックス）。permissions は docs/boundary/ から生成
+├── scripts/                # スクリプト
+├── src/                    # ソースコード
 └── tests/                  # テスト
 ```
 
