@@ -10,7 +10,7 @@ fi
 
 cmd=$(jq -r '.tool_input.command // ""')
 
-# 取り返しのつかない操作・本番への操作のパターン。boundary/ から生成される（make boundary）
+# 取り返しのつかない操作・本番への操作のパターン。docs/boundary/ から生成される（make boundary）
 patterns_file="$(dirname "$0")/guard-patterns.txt"
 if [ ! -f "$patterns_file" ]; then
   echo "guard.sh: $patterns_file がありません（make boundary を実行してください）。安全のため拒否します" >&2

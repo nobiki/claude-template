@@ -15,10 +15,10 @@
 - 禁止: `Edit(./.claude/settings.local.json)`
 - 禁止: `Edit(./.claude/hooks/**)`
 
-## boundary/ を、AI が編集しない
-- 内容: `boundary/` の中のファイルを、AI は編集しない。変更は、人間が行い、`make boundary` で反映する。
+## docs/boundary/ を、AI が編集しない
+- 内容: `docs/boundary/` の中のファイルを、AI は編集しない。変更は、人間が行い、`make boundary` で反映する。
 - 理由: Boundary の正本を、AI が書き換えると、制約が意味を失うため
-- 禁止: `Edit(/boundary/**)`
+- 禁止: `Edit(/docs/boundary/**)`
 
 ## 秘密情報を、コードやログに書かない
 - 内容: API キー、パスワード、トークンを、コードやログに書かない。

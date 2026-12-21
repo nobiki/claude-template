@@ -1,6 +1,6 @@
-# boundary/ — Boundary を自然言語で書く場所
+# docs/boundary/ — Boundary を自然言語で書く場所
 
-`boundary/<分野>.md` が、このプロジェクトの Boundary（AI が越えてはいけない線）の正本です。
+`docs/boundary/<分野>.md` が、このプロジェクトの Boundary（AI が越えてはいけない線）の正本です。
 `CLAUDE.md` から読み込まれ、AI は、ここに書かれたことを、従うべき制約として扱います。
 
 編集するのは、人間です。AI は、編集しません（反映後は、`Edit` が拒否されます）。
@@ -40,9 +40,9 @@
 
 ## 反映の手順（人間が行う）
 
-1. `boundary/*.md` を編集する
+1. `docs/boundary/*.md` を編集する
 2. `make boundary` を実行する（`.claude/settings.json` と `.claude/hooks/guard-patterns.txt` が更新される）
-3. 新しい分野のファイルを足したときは、`CLAUDE.md` に `@boundary/<ファイル名>` の行を足す
+3. 新しい分野のファイルを足したときは、`CLAUDE.md` に `@docs/boundary/<ファイル名>` の行を足す
 4. `make check` が通ることを確認する（生成物との食い違いと、import 漏れが、検出される）
 
 ## 範囲

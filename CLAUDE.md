@@ -5,7 +5,7 @@
 @docs/steering/tech.md
 @docs/steering/structure.md
 @docs/steering/styleguide.md
-@boundary/commands.md
-@boundary/files.md
-@boundary/git.md
-@boundary/workflow.md
+@docs/boundary/commands.md
+@docs/boundary/files.md
+@docs/boundary/git.md
+@docs/boundary/workflow.md

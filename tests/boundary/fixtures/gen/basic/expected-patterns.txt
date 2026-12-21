@@ -1,3 +1,3 @@
-# boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。
+# docs/boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。
 terraform +(apply|destroy)
 git +push +(-f|--force)

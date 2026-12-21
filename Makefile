@@ -16,10 +16,10 @@ security: ## 秘密情報が含まれていないかスキャン（Boundary）
 	@command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks が未インストールです（README 参照）"; exit 1; }
 	gitleaks dir . --no-banner --redact
 
-boundary: ## boundary/ から .claude/ の permissions と guard-patterns.txt を生成（人間が実行）
+boundary: ## docs/boundary/ から .claude/ の permissions と guard-patterns.txt を生成（人間が実行）
 	@scripts/boundary/generate.sh
 
-boundary-check: ## 生成物が boundary/ と一致し、すべて import されているか検査
+boundary-check: ## 生成物が docs/boundary/ と一致し、すべて import されているか検査
 	@scripts/boundary/generate.sh --check
 	@scripts/boundary/check-imports.sh
 

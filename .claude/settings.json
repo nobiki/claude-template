@@ -28,7 +28,7 @@
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/settings.local.json)",
       "Edit(./.claude/hooks/**)",
-      "Edit(/boundary/**)",
+      "Edit(/docs/boundary/**)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ]

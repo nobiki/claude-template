@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# boundary/*.md を解析・検証し、次の2つを生成する。
+# docs/boundary/*.md を解析・検証し、次の2つを生成する。
 #   - SETTINGS の permissions.allow / ask / deny（他のキーは、そのまま残す）
 #   - PATTERNS（guard.sh が読む正規表現。1行に1つ）
 # 検証に失敗したときは、何も書き込まない。
@@ -27,7 +27,7 @@ case "${1:-}" in
   *) echo "使い方: generate.sh [--check]" >&2; exit 2 ;;
 esac
 
-BOUNDARY_DIR="${BOUNDARY_DIR:-boundary}"
+BOUNDARY_DIR="${BOUNDARY_DIR:-docs/boundary}"
 SETTINGS="${SETTINGS:-.claude/settings.json}"
 PATTERNS="${PATTERNS:-.claude/hooks/guard-patterns.txt}"
 
@@ -216,7 +216,7 @@ jq --argjson allow "$allow" --argjson ask "$ask" --argjson deny "$deny" \
   "$SETTINGS" > "$tmp_settings"
 
 {
-  echo "# boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。"
+  echo "# docs/boundary/*.md から生成しています。直接編集せず、make boundary で更新してください。"
   values_of パターン
 } > "$tmp_patterns"
 
@@ -235,10 +235,10 @@ if [ "$mode" = check ]; then
   fi
   print_summary
   if [ "$drift" -ne 0 ]; then
-    echo "boundary: 生成物が boundary/ と食い違っています。人間が make boundary を実行して、更新してください" >&2
+    echo "boundary: 生成物が docs/boundary/ と食い違っています。人間が make boundary を実行して、更新してください" >&2
     exit 1
   fi
-  echo "boundary: 生成物は、boundary/ と一致しています" >&2
+  echo "boundary: 生成物は、docs/boundary/ と一致しています" >&2
   exit 0
 fi
 
